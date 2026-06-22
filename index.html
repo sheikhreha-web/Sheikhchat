@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheikh Chat</title>
+
+<style>
+body{
+font-family:Arial;
+background:#111;
+color:white;
+margin:0;
+padding:20px;
+}
+
+h2{
+text-align:center;
+}
+
+#messages{
+height:400px;
+overflow-y:auto;
+border:1px solid #444;
+padding:10px;
+margin-bottom:10px;
+border-radius:10px;
+}
+
+input{
+width:75%;
+padding:10px;
+border:none;
+border-radius:5px;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:5px;
+}
+.message{
+    max-width:70%;
+  padding:6px 10px;
+margin:5px;
+    border-radius:20px;
+    color:white;
+    position:relative;
+    box-shadow:0 0 5px rgba(255,105,180,0.2);
+}
+
+.me{
+    margin-left:auto;
+    background:linear-gradient(45deg,#ff4d88,#ff66b3);
+    display:block;
+width:fit-content;
+}
+
+.other{
+  display:block;
+width:fit-content;
+    margin-right:auto;
+    background:linear-gradient(45deg,#7b2cbf,#c77dff);
+}
+</style>
+</head>
+
+<body>
+
+<h2>Sheikh Chat</h2>
+<p id="status" style="text-align:center;color:#00ff66;">
+🟢 Online
+</p>
+
+<div id="messages"></div>
+
+<input id="msg" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+</body>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBARtjbyTjiehXt5go4sl5mvSYZmxyAjWQ",
+  authDomain: "sheikh-e3ed0.firebaseapp.com",
+  projectId: "sheikh-e3ed0",
+  storageBucket: "sheikh-e3ed0.firebasestorage.app",
+  messagingSenderId: "154257555246",
+appId: "1:154257555246:web:6bcad33f1abcc4b4bcc4bf"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+let username = prompt("💕 Enter your nickname, baby...");
+const messagesDiv = document.getElementById("messages");
+
+const q = query(collection(db, "messages"), orderBy("time"));
+
+onSnapshot(q, (snapshot) => {
+  messagesDiv.innerHTML = "";
+
+  snapshot.forEach((doc) => {
+    const data = doc.data();
+    const now = Date.now();
+
+if (now - data.time > 5 * 60 * 1000) {
+    return;
+}
+messagesDiv.innerHTML += `
+<div class="message ${data.name === username ? 'me' : 'other'}">
+💖 <b>${data.name}:</b><br>
+${data.text}
+</div>`;
+  });
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+});
+console.log("Firebase Connected");
+async function sendMessage() {
+  console.log("sendMessage called");
+  const msg = document.getElementById("msg").value;
+
+  await addDoc(collection(db, "messages"), {
+  name: username,
+  text: msg,
+  time: Date.now()
+});
+document.getElementById("msg").value = "";
+}
+window.sendMessage = sendMessage;
+</script>
+
+</html>
